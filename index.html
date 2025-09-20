@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cinematic Birthday Surprise</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body,#app{height:100%}
+    body{
+      font-family:'Courier New', Courier, monospace;
+      background:#0b1020;
+      color:#fff;
+      overflow:hidden;
+    }
+    .section{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:20px;text-align:center}
+    .hidden{display:none}
+    .hero{z-index:2}
+
+    /* Landing */
+    .title{
+      font-size:clamp(28px,6vw,56px);
+      letter-spacing:3px;
+      margin-bottom:18px;
+      line-height:1;
+      opacity:0;
+      animation:fadeInScale 1s forwards;
+    }
+    @keyframes fadeInScale{
+      0%{opacity:0; transform: scale(0.5);}
+      100%{opacity:1; transform: scale(1);}
+    }
+    .subtitle{opacity:0.9;margin-bottom:20px}
+    .start-btn{background:linear-gradient(90deg,#ff7a18,#af002d);border:none;padding:14px 28px;border-radius:12px;font-weight:700;font-size:18px;cursor:pointer;box-shadow:0 8px 30px rgba(175,0,45,0.25)}
+
+    /* Cards */
+    .card{
+      background:#111;
+      color:#fff;
+      padding:30px 25px;
+      border-radius:20px;
+      box-shadow:0 8px 30px rgba(0,0,0,0.5);
+      max-width:90%;
+      margin-bottom:20px;
+      font-size:20px;
+      font-family:'Georgia', serif;
+      opacity:0;
+      transform:translateY(20px);
+      transition: all 0.6s ease;
+    }
+    .card.active{
+      opacity:1;
+      transform:translateY(0);
+      box-shadow:0 12px 40px rgba(255,255,255,0.3);
+      border:1px solid #fff;
+      animation:glow 1.5s infinite alternate;
+    }
+    @keyframes glow{
+      0%{box-shadow:0 0 8px rgba(255,255,255,0.3);}
+      100%{box-shadow:0 0 20px rgba(255,255,255,0.8);}
+    }
+    .controls{display:flex;gap:12px;justify-content:center;margin-top:12px}
+    .icon-btn{background:transparent;border:1px solid rgba(255,255,255,0.2);padding:8px 14px;border-radius:10px;color:#fff;cursor:pointer}
+
+    /* Cake */
+    .cake-wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+    .cake{width:300px;height:200px;border-radius:18px;background:linear-gradient(#f9c1a3,#f19e7a);position:relative;display:flex;align-items:center;justify-content:center;transition: transform 0.3s;}
+    .candle{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:18px;height:50px;background:linear-gradient(to bottom,#fff,#ffebcd);border-radius:4px;box-shadow:0 0 4px #fff inset;}
+    .flame{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ffd05b,#ff6b6b);animation:flicker 0.3s infinite alternate;}
+    @keyframes flicker{0%{transform:translateX(-50%) scale(1);}50%{transform:translateX(-50%) scale(1.2);}100%{transform:translateX(-50%) scale(1);}}
+    .smoke{position:absolute;top:-24px;left:50%;width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.3);animation:smokeUp 1s infinite;transform:translateX(-50%);}
+    @keyframes smokeUp{0%{transform:translate(-50%,0) scale(0.5);opacity:0.6;}50%{transform:translate(-50%,-15px) scale(1);opacity:0.3;}100%{transform:translate(-50%,-30px) scale(1.2);opacity:0;}}
+    .slice{position:absolute;bottom:0;width:60px;height:120%;background:rgba(0,0,0,0.06);transform-origin:left bottom;border-radius:4px;transition: transform 0.9s cubic-bezier(.2,.9,.3,1);}
+    .cut-btn{background:linear-gradient(90deg,#7ee8fa,#80ff72);border:none;padding:12px 18px;border-radius:10px;font-weight:700;cursor:pointer}
+
+    /* Finale */
+    .finale{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+    .huge{font-size:clamp(28px,6vw,72px);font-weight:900;text-transform:uppercase;letter-spacing:2px;opacity:0;transform:scale(0.5);color:#ffd700;text-shadow:0 0 10px #fff,0 0 20px #ff0,0 0 30px #ff0;}
+    .from{font-size:22px;opacity:0.95;transition: opacity 0.6s ease;}
+
+    @media (max-width:480px){.title{font-size:26px}.cake{width:220px;height:160px}}
+  </style>
+</head>
+<body>
+
+<div id="landing" class="section hero">
+  <div class="title">🎉 Happy Birthday, <span id="friend-name">Jiya</span>! 🎉</div>
+  <div class="subtitle">Tap to start the surprise</div>
+  <button id="start-btn" class="start-btn">Tap to Start</button>
+</div>
+
+<div id="gallery" class="section hidden">
+  <div class="card" id="card-content">Loading...</div>
+  <div class="controls">
+    <button id="prev-btn" class="icon-btn">◀ Prev</button>
+    <button id="next-btn" class="icon-btn">Next ▶</button>
+    <button id="to-cake" class="icon-btn">Go to Cake</button>
+  </div>
+  <div id="card-caption" style="margin-top:8px;opacity:0.8"></div>
+</div>
+
+<div id="cake" class="section hidden">
+  <div class="cake-wrap">
+    <div class="cake" id="cake-visual">
+      <div class="candle"></div>
+      <div class="flame"></div>
+      <div class="smoke"></div>
+      <div class="slice" style="left:20px"></div>
+      <div class="slice" style="left:80px"></div>
+      <div class="slice" style="left:140px"></div>
+      <div class="slice" style="left:200px"></div>
+    </div>
+    <div>Make a wish & cut the cake!</div>
+    <button id="cut-btn" class="cut-btn">Cut the Cake</button>
+  </div>
+</div>
+
+<div id="finale" class="section hidden">
+  <div class="finale">
+    <div class="huge" id="final-text">HUGE HAPPY BIRTHDAY!</div>
+    <div class="from">From <span id="from-name">Pavan ❤</span></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+<script>
+const FRIEND_NAME="Jiya",FROM_NAME="Pavan ❤";
+const CARDS=[
+  "🎂 May your day be filled with endless joy and laughter!",
+  "🌟 You shine brighter than all the stars in the sky.",
+  "🎶 Keep dancing, smiling, and spreading happiness always.",
+  "💌 Wishing you health, success, and unlimited cake!",
+  "✨ Today is yours, celebrate like never before!",
+  "🍫 Sweetest wishes for the sweetest soul!"
+];
+
+const landing=document.getElementById('landing');
+const gallery=document.getElementById('gallery');
+const cake=document.getElementById('cake');
+const finale=document.getElementById('finale');
+const startBtn=document.getElementById('start-btn');
+const cardContent=document.getElementById('card-content');
+const cardCaption=document.getElementById('card-caption');
+const prevBtn=document.getElementById('prev-btn');
+const nextBtn=document.getElementById('next-btn');
+const toCakeBtn=document.getElementById('to-cake');
+const cakeVisual=document.getElementById('cake-visual');
+const slices=cakeVisual.querySelectorAll('.slice');
+const finalText=document.getElementById('final-text');
+
+document.getElementById('friend-name').innerText=FRIEND_NAME;
+document.getElementById('from-name').innerText=FROM_NAME;
+
+let idx=0;
+function showCard(i){
+  idx=(i+CARDS.length)%CARDS.length;
+  cardContent.classList.remove('active');
+  setTimeout(()=>{
+    cardContent.innerText=CARDS[idx];
+    cardCaption.innerText="Card "+(idx+1)+" of "+CARDS.length;
+    cardContent.classList.add('active');
+  },300);
+}
+
+startBtn.addEventListener('click',()=>{landing.classList.add('hidden');gallery.classList.remove('hidden');showCard(0);});
+prevBtn.onclick=()=>showCard(idx-1);
+nextBtn.onclick=()=>showCard(idx+1);
+toCakeBtn.onclick=()=>{
+  gallery.classList.add('hidden');cake.classList.remove('hidden');
+  triggerConfettiBurst();
+  cakeVisual.style.transform='translateY(-20px)';
+  setTimeout(()=>{cakeVisual.style.transform='translateY(0)';},200);
+};
+
+document.getElementById('cut-btn').addEventListener('click',()=>{
+  slices.forEach((slice,i)=>{
+    let angle=-35-i*15;
+    let x=Math.random()*100-50;
+    let y=Math.random()*-100-50;
+    slice.style.transform=`rotate(${angle}deg) translate(${x}px,${y}px)`;
+  });
+  document.querySelector('.flame').style.transform='scale(0)';
+  document.querySelector('.smoke').style.opacity=0;
+  triggerConfettiBurst();
+  shakeScreen();
+  setTimeout(()=>{cake.classList.add('hidden');finale.classList.remove('hidden');bigFinale();},1600);
+});
+
+function triggerConfettiBurst(){ confetti({particleCount:80, spread:130, origin:{y:0.6}}); }
+
+function bigFinale(){
+  finalText.style.opacity=0; finalText.style.transform='scale(0.5)';
+  setTimeout(()=>{
+    finalText.style.transition='all 800ms cubic-bezier(.2,.9,.3,1)';
+    finalText.style.transform='scale(1)'; finalText.style.opacity=1;
+  },100);
+
+  let t=0;
+  const interval=setInterval(()=>{
+    confetti({particleCount:120,spread:160,origin:{x:Math.random(),y:Math.random()*0.6}});
+    if(navigator.vibrate){ navigator.vibrate(100); }
+    t++; if(t>8) clearInterval(interval);
+  },350);
+}
+
+function shakeScreen(){
+  const body=document.body;
+  let t=0;
+  const interval=setInterval(()=>{
+    const x=(Math.random()*8-4),y=(Math.random()*8-4);
+    body.style.transform=`translate(${x}px,${y}px)`;
+    t++;if(t>10){clearInterval(interval);body.style.transform='translate(0,0)';}
+  },50);
+}
+</script>
+</body>
+</html>
